@@ -1,4 +1,4 @@
-Rewrote the 'from scratch' coding agent from the Stanford CS146S Fall 2026 course (https://themodernsoftware.dev) to use Apple's on-device Foundation Models (fm). 
+Rewrote the 'from scratch' coding agent from the Stanford CS146S Fall 2026 course (https://themodernsoftware.dev) to use Apple's on-device Foundation Models (fm). You need to run this in python3 environment with the 'fm' command line working. 
 
 Original Coding Agent (also in /original/coding_agent_from_scratch.py):
 https://drive.google.com/file/d/1DxKa_autBOu9s8DvItodgUAwH_pBg7aR/view
