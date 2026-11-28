@@ -13,6 +13,10 @@ translations = {
     'hi': 'नमस्ते, दुनिया'
 }
 
+print("Available languages:")
+for code, translation in translations.items():
+    print(f"{code} - {translation}")
+
 lang = input("Enter language code (e.g., 'en' for English): ").strip().lower()
 if lang in translations:
     print(translations[lang])
