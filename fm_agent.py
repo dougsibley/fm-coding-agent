@@ -15,8 +15,11 @@ You have access to a series of tools you can execute. Here are the tools you hav
 {tool_list_str}
 
 When you want to use a tool reply with exactly one line in the format: 'tool: TOOL_NAME({{JSON_ARGS}})' and nothing else.
+JSON_ARGS must be a JSON object using the parameter names, for example:
+tool: list_files({{"path": "."}})
+tool: read_file({{"filename": "helloworld.py"}})
 Use compact single-line JSON with double quotes. After receiving a tool_result(...) message, continue the task.
-If no tool is needed, respond normally.
+If a tool_result contains "error", read it and fix your call; do not give up.
 """
 
 YOU_COLOR = "\u001b[94m"
@@ -218,13 +221,15 @@ def run_coding_agent_loop():
             tool_invocations = extract_tool_invocations(assistant_resp)
             if not tool_invocations:
                 break
-            for name, args in tool_invocations:
+            for name, args in tool_invocations[:1]:          # only take the first tool call per turn
                 key = (name, json.dumps(args, sort_keys=True))
-                if key in seen_calls:
-                    resp = {"error": "You already made this exact call. Try a different approach or explain the problem to the user."}
+                if name == "edit_file" and key in seen_calls:  # only block repeated edits, not reads
+                    resp = {"error": "You already made this exact edit and it failed. Read the file and copy the exact text for old_str."}
                 else:
                     seen_calls.add(key)
                     resp = run_tool(name, args)
+                    if name == "edit_file" and "error" not in resp:
+                        seen_calls.clear()                     # file changed, so earlier calls may be valid again
                 result_text = json.dumps(resp, ensure_ascii=False)[:MAX_RESULT_CHARS]
                 conversation.append({
                     "role": "user",
